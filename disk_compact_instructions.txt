@@ -1,0 +1,25 @@
+WSL disk compaction — reclaim space from the ext4.vhdx file
+=============================================================
+
+Why: deleting files inside WSL frees space inside its virtual disk, but the
+host-side .vhdx file on C: doesn't automatically shrink to match. This
+compacts it back down to what's actually used.
+
+Run from a normal Windows PowerShell window (not inside WSL):
+
+    wsl --shutdown
+    diskpart
+
+Then inside the diskpart prompt that opens:
+
+    select vdisk file="C:\Users\tanji\AppData\Local\wsl\{b160d89d-7512-4268-9f66-2687de9fad6f}\ext4.vhdx"
+    compact vdisk
+    exit
+
+Notes:
+- wsl --shutdown will close any running WSL session (including any open
+  Claude Code session using WSL) — save/finish any WSL work first.
+- Expect to reclaim roughly 20-30GB based on the gap measured on
+  2026-11-03 (vhdx was 237.25GB on disk vs ~209GB actually used inside WSL).
+- Safe, non-destructive to your files — this only repacks the sparse disk
+  image, it does not touch the data inside it.

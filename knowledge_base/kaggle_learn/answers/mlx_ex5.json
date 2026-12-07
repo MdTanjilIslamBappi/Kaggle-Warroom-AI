@@ -1,0 +1,6 @@
+{
+ "5": "explainer = shap.TreeExplainer(my_model)\n_sv = explainer.shap_values(small_val_X)\n# new shap returns (n, features, classes); keep the old list-per-class layout\nshap_values = [_sv[..., k] for k in range(_sv.shape[-1])] if isinstance(_sv, np.ndarray) and _sv.ndim == 3 else _sv\n\nshap.summary_plot(shap_values[1], small_val_X)",
+ "7": "# set following variable to 'diag_1_428' or 'payer_code_?'\nfeature_with_bigger_range_of_effects = 'diag_1_428'\n\n# Check your answer\nq_1.check()",
+ "14": "# Set following var to \"diag_1_428\" if changing it to 1 has bigger effect.  Else set it to 'payer_code_?'\nbigger_effect_when_changed = 'diag_1_428'\n\n# Check your answer\nq_3.check()",
+ "24": "shap.dependence_plot('num_lab_procedures', shap_values[1], small_val_X)\nshap.dependence_plot('num_medications', shap_values[1], small_val_X)"
+}

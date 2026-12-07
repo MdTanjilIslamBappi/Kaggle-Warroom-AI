@@ -1,0 +1,5 @@
+{
+ "8": "import glob\ncsvs = sorted(glob.glob('../input/**/*.csv', recursive=True))\nprint(csvs[:10])\nmy_filepath = csvs[0]\nstep_2.check()",
+ "10": "my_data = pd.read_csv(my_filepath)\nstep_3.check()",
+ "14": "num = my_data.select_dtypes('number')\nplt.figure(figsize=(10,6))\nsns.histplot(num.iloc[:, 0].dropna(), kde=True)\nstep_4.check()"
+}

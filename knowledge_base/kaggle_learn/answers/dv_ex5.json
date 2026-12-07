@@ -1,0 +1,7 @@
+{
+ "7": "cancer_filepath = \"../input/cancer.csv\"\ncancer_data = pd.read_csv(cancer_filepath, index_col=\"Id\")\nstep_1.check()",
+ "10": "cancer_data.head()",
+ "12": "max_perim = cancer_data.head()['Perimeter (mean)'].max()\nmean_radius = cancer_data.loc[8510824, 'Radius (mean)']\nstep_2.check()",
+ "16": "sns.histplot(data=cancer_data, x='Area (mean)', hue='Diagnosis')\nstep_3.a.check()",
+ "22": "sns.kdeplot(data=cancer_data, x='Radius (worst)', hue='Diagnosis', fill=True)\nstep_4.a.check()"
+}

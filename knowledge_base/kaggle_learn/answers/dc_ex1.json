@@ -1,0 +1,7 @@
+{
+ "6": "sf_permits.head()",
+ "11": "percent_missing = sf_permits.isnull().sum().sum() / np.prod(sf_permits.shape) * 100\nprint(percent_missing)\n\n# Check your answer\nq2.check()",
+ "17": "print(sf_permits.dropna().shape)",
+ "22": "sf_permits_with_na_dropped = sf_permits.dropna(axis=1)\n\ndropped_columns = sf_permits.shape[1] - sf_permits_with_na_dropped.shape[1]\nprint(dropped_columns)\n\n# Check your answer\nq5.check()",
+ "25": "sf_permits_with_na_imputed = sf_permits.bfill(axis=0).fillna(0)\n\n# Check your answer\nq6.check()"
+}

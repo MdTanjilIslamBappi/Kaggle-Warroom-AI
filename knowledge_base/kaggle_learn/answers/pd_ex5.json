@@ -1,0 +1,6 @@
+{
+ "5": "dtype = reviews.points.dtype\n\n# Check your answer\nq1.check()",
+ "8": "point_strings = reviews.points.astype(str)\n\n# Check your answer\nq2.check()",
+ "11": "n_missing_prices = reviews.price.isnull().sum()\n\n# Check your answer\nq3.check()",
+ "14": "reviews_per_region = reviews.region_1.fillna('Unknown').value_counts().sort_values(ascending=False)\n\n# Check your answer\nq4.check()"
+}

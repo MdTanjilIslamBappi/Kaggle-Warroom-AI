@@ -1,0 +1,5 @@
+{
+ "8": "professors['Graduated from'].unique()",
+ "13": "professors['Graduated from'] = professors['Graduated from'].str.strip()\n\n# Check your answer\nq2.check()",
+ "18": "replace_matches_in_column(df=professors, column='Country', string_to_match='usa', min_ratio=70)\n\n# Check your answer\nq3.check()"
+}

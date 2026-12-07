@@ -1,0 +1,5 @@
+{
+ "7": "pretrained_base.trainable = False\n\n# Check your answer\nq_1.check()",
+ "10": "from tensorflow import keras\nfrom tensorflow.keras import layers\n\nmodel = keras.Sequential([\n    pretrained_base,\n    layers.Flatten(),\n    layers.Dense(6, activation='relu'),\n    layers.Dense(1, activation='sigmoid'),\n])\n\n# Check your answer\nq_2.check()",
+ "13": "optimizer = tf.keras.optimizers.Adam(epsilon=0.01)\nmodel.compile(\n    optimizer=optimizer,\n    loss = 'binary_crossentropy',\n    metrics=['binary_accuracy'],\n)\n\n# Check your answer\nq_3.check()"
+}

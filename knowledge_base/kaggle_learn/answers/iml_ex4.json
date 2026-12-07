@@ -1,0 +1,4 @@
+{
+ "9": "# Preprocessing for numerical data\nnumerical_transformer = SimpleImputer(strategy='median')\n\n# Preprocessing for categorical data\ncategorical_transformer = Pipeline(steps=[\n    ('imputer', SimpleImputer(strategy='most_frequent')),\n    ('onehot', OneHotEncoder(handle_unknown='ignore'))\n])\n\n# Bundle preprocessing for numerical and categorical data\npreprocessor = ColumnTransformer(\n    transformers=[\n        ('num', numerical_transformer, numerical_cols),\n        ('cat', categorical_transformer, categorical_cols)\n    ])\n\n# Define model\nmodel = RandomForestRegressor(n_estimators=500, random_state=0)\n\n# Check your answer\nstep_1.a.check()",
+ "15": "# Preprocessing of test data, fit model\npreds_test = my_pipeline.predict(X_test)\n\n# Check your answer\nstep_2.check()"
+}

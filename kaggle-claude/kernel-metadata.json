@@ -1,0 +1,16 @@
+{
+  "id": "tanjil360/claude-gpu-test",
+  "title": "Claude GPU Test",
+  "code_file": "gptqmodel_probe.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "machine_shape": "",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

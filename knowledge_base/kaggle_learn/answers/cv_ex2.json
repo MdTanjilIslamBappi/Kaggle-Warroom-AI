@@ -1,0 +1,5 @@
+{
+ "8": "kernel = tf.constant([\n    [-1, -1, -1],\n    [-1,  8, -1],\n    [-1, -1, -1],\n])\nvisiontools.show_kernel(kernel)\n\n# Check your answer\nq_1.check()",
+ "13": "conv_fn = tf.nn.conv2d\n\n# Check your answer\nq_2.check()",
+ "18": "relu_fn = tf.nn.relu\n\n# Check your answer\nq_3.check()"
+}

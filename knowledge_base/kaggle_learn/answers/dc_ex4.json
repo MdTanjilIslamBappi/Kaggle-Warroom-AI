@@ -1,0 +1,5 @@
+{
+ "8": "new_entry = sample_entry.decode('big5-tw').encode('utf-8')\n\n# Check your answer\nq1.check()",
+ "11": "police_killings = pd.read_csv('../input/fatal-police-shootings-in-the-us/PoliceKillingsUS.csv', encoding='Windows-1252')\n\n# Check your answer\nq2.check()",
+ "16": "police_killings.to_csv('my_file.csv')\n\n# Check your answer\nq3.check()"
+}

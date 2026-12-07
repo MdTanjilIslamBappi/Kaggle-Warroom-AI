@@ -1,0 +1,25 @@
+{
+  // Kaggle Warroom AI - OpenCode project configuration (V2 schema)
+  // Agents are defined natively as Markdown files in .opencode/agents/
+  // Skills are auto-discovered from .opencode/skills/ and .claude/skills/
+  "$schema": "https://opencode.ai/config.json",
+  // Default to Nemotron 3.5 Bolt E4B (faster, free tier) with Ultra as fallback
+  "model": "nvidia/nvidia/nemotron-3.5-bolt-e4b",
+  // Model-specific settings
+  "model_options": {
+    "nvidia/nvidia/nemotron-3.5-bolt-e4b": {
+      "timeout": 120000,
+      "max_retries": 2
+    },
+    "nvidia/nvidia/nemotron-3-ultra-550b-a55b": {
+      "timeout": 300000,
+      "max_retries": 1
+    }
+  },
+  // Commander is the default primary agent
+  "default_agent": "competition-commander",
+  // Load skills without approval prompts
+  "permissions": [
+    { "action": "skill", "resource": "*", "effect": "allow" }
+  ]
+}

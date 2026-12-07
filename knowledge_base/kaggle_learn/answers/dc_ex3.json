@@ -1,0 +1,6 @@
+{
+ "6": "print(earthquakes['Date'].head())\nprint(earthquakes['Date'].dtype)",
+ "17": "earthquakes.loc[3378, 'Date'] = '02/23/1975'\nearthquakes.loc[7512, 'Date'] = '04/28/1985'\nearthquakes.loc[20650, 'Date'] = '03/13/2011'\nearthquakes['date_parsed'] = pd.to_datetime(earthquakes['Date'], format='%m/%d/%Y')\n\n# Check your answer\nq2.check()",
+ "20": "day_of_month_earthquakes = earthquakes['date_parsed'].dt.day\n\n# Check your answer\nq3.check()",
+ "23": "sns.histplot(day_of_month_earthquakes, kde=False, bins=31)"
+}

@@ -1,0 +1,7 @@
+{
+ "9": "import eli5\nfrom eli5.sklearn import PermutationImportance\n\nperm = PermutationImportance(my_model, random_state=1).fit(val_X, val_y)\neli5.show_weights(perm, feature_names = val_X.columns.tolist())",
+ "14": "from matplotlib import pyplot as plt\nfrom sklearn.inspection import PartialDependenceDisplay\n\nPartialDependenceDisplay.from_estimator(my_model, val_X, ['number_inpatient'])\nplt.show()",
+ "18": "PartialDependenceDisplay.from_estimator(my_model, val_X, ['time_in_hospital'])\nplt.show()",
+ "22": "all_train = pd.concat([train_X, train_y], axis=1)\nall_train.groupby(['time_in_hospital']).mean(numeric_only=True).readmitted.plot()\nplt.ylabel('raw readmission rate')\nplt.show()",
+ "27": "import numpy as np\nimport shap\n\nsample_data_for_prediction = val_X.iloc[0].astype(float)\n\ndef patient_risk_factors(model, patient_data):\n    explainer = shap.TreeExplainer(model)\n    sv = explainer.shap_values(patient_data)\n    ev = explainer.expected_value\n    if isinstance(sv, list):          # old shap: list per class\n        sv1, ev1 = sv[1], ev[1]\n    elif np.ndim(sv) == 2:            # new shap: (n_features, n_classes)\n        sv1, ev1 = sv[:, 1], ev[1]\n    else:\n        sv1, ev1 = sv, ev\n    shap.initjs()\n    return shap.force_plot(ev1, sv1, patient_data)\n\npatient_risk_factors(my_model, sample_data_for_prediction)"
+}

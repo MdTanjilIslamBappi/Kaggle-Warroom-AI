@@ -1,0 +1,17 @@
+# Kaggle Warroom AI - Dependencies
+# Core
+pytest>=7.4.0
+pytest-cov>=4.1.0
+pyyaml>=6.0.1
+
+# Data Science (for validation tests)
+pandas>=2.0.0
+numpy>=1.24.0
+scikit-learn>=1.3.0
+scipy>=1.11.0
+
+# Optional: for full functionality
+# joblib>=1.3.0
+# lightgbm>=4.0.0
+# xgboost>=2.0.0
+# optuna>=3.0.0

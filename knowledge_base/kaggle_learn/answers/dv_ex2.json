@@ -1,0 +1,7 @@
+{
+ "6": "museum_filepath = \"../input/museum_visitors.csv\"\nmuseum_data = pd.read_csv(museum_filepath, index_col=\"Date\", parse_dates=True)\nstep_1.check()",
+ "9": "museum_data.tail()",
+ "11": "ca_museum_jul18 = int(museum_data.loc['2018-07-01', 'Chinese American Museum'])\navila_oct18 = int(museum_data.loc['2018-10-01', 'Avila Adobe'] - museum_data.loc['2018-10-01', 'Firehouse Museum'])\nstep_2.check()",
+ "14": "plt.figure(figsize=(12,6))\nsns.lineplot(data=museum_data)\nstep_3.check()",
+ "17": "plt.figure(figsize=(12,6))\nsns.lineplot(data=museum_data['Avila Adobe'])\nstep_4.a.check()"
+}

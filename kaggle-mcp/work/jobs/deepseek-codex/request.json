@@ -1,0 +1,5 @@
+{
+  "prompt": "Return exactly this text and nothing else: BURAQBEE-DEEPSEEK-OK",
+  "max_tokens": 64,
+  "temperature": 0.6
+}

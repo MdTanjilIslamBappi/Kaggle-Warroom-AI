@@ -1,0 +1,7 @@
+{
+ "6": "ign_filepath = \"../input/ign_scores.csv\"\nign_data = pd.read_csv(ign_filepath, index_col=\"Platform\")\nstep_1.check()",
+ "9": "ign_data",
+ "11": "high_score = ign_data.loc['PC'].max()\nworst_genre = ign_data.loc['PlayStation Vita'].idxmin()\nstep_2.check()",
+ "14": "plt.figure(figsize=(8,6))\nsns.barplot(x=ign_data['Racing'], y=ign_data.index)\nstep_3.a.check()",
+ "20": "plt.figure(figsize=(10,10))\nsns.heatmap(data=ign_data, annot=True)\nstep_4.a.check()"
+}

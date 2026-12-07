@@ -1,0 +1,5 @@
+{
+ "12": "def get_score(n_estimators):\n    \"\"\"Return the average MAE over 3 CV folds of random forest model.\"\"\"\n    my_pipeline = Pipeline(steps=[\n        ('preprocessor', SimpleImputer()),\n        ('model', RandomForestRegressor(n_estimators=n_estimators, random_state=0))\n    ])\n    scores = -1 * cross_val_score(my_pipeline, X, y, cv=3, scoring='neg_mean_absolute_error')\n    return scores.mean()\n\n# Check your answer\nstep_1.check()",
+ "15": "results = {n: get_score(n) for n in range(50, 401, 50)}\n\n# Check your answer\nstep_2.check()",
+ "20": "n_estimators_best = min(results, key=results.get)\n\n# Check your answer\nstep_3.check()"
+}

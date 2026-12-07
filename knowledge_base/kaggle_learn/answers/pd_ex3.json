@@ -1,0 +1,9 @@
+{
+ "5": "median_points = reviews.points.median()\n\n# Check your answer\nq1.check()",
+ "8": "countries = reviews.country.unique()\n\n# Check your answer\nq2.check()",
+ "11": "reviews_per_country = reviews.country.value_counts()\n\n# Check your answer\nq3.check()",
+ "14": "centered_price = reviews.price - reviews.price.mean()\n\n# Check your answer\nq4.check()",
+ "17": "bargain_idx = (reviews.points / reviews.price).idxmax()\nbargain_wine = reviews.loc[bargain_idx, 'title']\n\n# Check your answer\nq5.check()",
+ "20": "n_trop = reviews.description.map(lambda d: 'tropical' in d).sum()\nn_fruity = reviews.description.map(lambda d: 'fruity' in d).sum()\ndescriptor_counts = pd.Series([n_trop, n_fruity], index=['tropical', 'fruity'])\n\n# Check your answer\nq6.check()",
+ "23": "def stars(row):\n    if row.country == 'Canada':\n        return 3\n    elif row.points >= 95:\n        return 3\n    elif row.points >= 85:\n        return 2\n    else:\n        return 1\n\nstar_ratings = reviews.apply(stars, axis='columns')\n\n# Check your answer\nq7.check()"
+}

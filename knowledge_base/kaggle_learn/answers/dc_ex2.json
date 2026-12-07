@@ -1,0 +1,4 @@
+{
+ "10": "scaled_goal_data = minmax_scaling(original_goal_data, columns=['goal'])\n\n# Check your answer\nq1.check()",
+ "17": "pos = kickstarters_2017.pledged.loc[kickstarters_2017.pledged > 0]\nnorm_pledged = pd.Series(stats.boxcox(pos)[0], name='pledged', index=pos.index)\nax = sns.histplot(norm_pledged, kde=True)\nax.set_title('Normalized pledged')\nplt.show()"
+}

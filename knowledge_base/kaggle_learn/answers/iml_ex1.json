@@ -1,0 +1,2 @@
+{"12": "# Fill in the best model\nbest_model = model_3\n\n# Check your answer\nstep_1.check()",
+ "15": "# Define a model\nmy_model = RandomForestRegressor(n_estimators=100, criterion='absolute_error', random_state=0)\n\n# Check your answer\nstep_2.check()"}

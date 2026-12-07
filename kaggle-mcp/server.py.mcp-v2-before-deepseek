@@ -1,0 +1,171 @@
+import re
+import subprocess
+from pathlib import Path
+
+from mcp.server.mcpserver import MCPServer
+
+
+KAGGLE_BIN = "/home/buraqbee/kaggle-mcp/.venv/bin/kaggle"
+JOBS_ROOT = Path("/home/buraqbee/kaggle-mcp/work/jobs").resolve()
+
+KERNEL_PATTERN = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+JOB_PATTERN = re.compile(r"[A-Za-z0-9_.-]+")
+
+mcp = MCPServer("kaggle-bridge")
+
+
+def valid_kernel(kernel: str) -> bool:
+    return KERNEL_PATTERN.fullmatch(kernel) is not None
+
+
+def resolve_job_directory(job: str) -> Path | None:
+    """Resolve a job name while preventing traversal outside JOBS_ROOT."""
+
+    if JOB_PATTERN.fullmatch(job) is None:
+        return None
+
+    path = (JOBS_ROOT / job).resolve()
+
+    if path.parent != JOBS_ROOT:
+        return None
+
+    if not path.is_dir():
+        return None
+
+    return path
+
+
+@mcp.tool()
+def kaggle_job_status(kernel: str) -> str:
+    """Check the execution status of a Kaggle kernel."""
+
+    if not valid_kernel(kernel):
+        return "ERROR: Invalid Kaggle kernel reference."
+
+    try:
+        result = subprocess.run(
+            [KAGGLE_BIN, "kernels", "status", kernel],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return "ERROR: Kaggle status request timed out after 60 seconds."
+    except OSError as exc:
+        return f"ERROR: Unable to execute Kaggle CLI: {exc}"
+
+    if result.returncode != 0:
+        error = result.stderr.strip() or result.stdout.strip()
+        return f"ERROR: {error}"
+
+    return result.stdout.strip()
+
+
+@mcp.tool()
+def kaggle_submit_job(job: str) -> str:
+    """Submit an existing job from the controlled Kaggle jobs directory.
+
+    The job argument is a directory name only, for example:
+        mcp-gpu-test
+
+    Jobs can only be submitted from:
+        /home/buraqbee/kaggle-mcp/work/jobs/
+    """
+
+    job_dir = resolve_job_directory(job)
+
+    if job_dir is None:
+        return "ERROR: Invalid or unavailable job directory."
+
+    metadata = job_dir / "kernel-metadata.json"
+
+    if not metadata.is_file():
+        return "ERROR: kernel-metadata.json is missing."
+
+    try:
+        result = subprocess.run(
+            [KAGGLE_BIN, "kernels", "push", "-p", str(job_dir)],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return "ERROR: Kaggle submission timed out after 120 seconds."
+    except OSError as exc:
+        return f"ERROR: Unable to execute Kaggle CLI: {exc}"
+
+    if result.returncode != 0:
+        error = result.stderr.strip() or result.stdout.strip()
+        return f"ERROR: {error}"
+
+    return result.stdout.strip()
+
+
+@mcp.tool()
+def kaggle_get_output(kernel: str) -> str:
+    """Download a completed Kaggle kernel's output and return result.json.
+
+    Output is restricted to:
+        /home/buraqbee/kaggle-mcp/work/output/<kernel-slug>/
+    """
+
+    if not valid_kernel(kernel):
+        return "ERROR: Invalid Kaggle kernel reference."
+
+    kernel_slug = kernel.split("/", 1)[1]
+    output_root = Path("/home/buraqbee/kaggle-mcp/work/output").resolve()
+    output_dir = (output_root / kernel_slug).resolve()
+
+    # Defence-in-depth: output must remain directly below output_root.
+    if output_dir.parent != output_root:
+        return "ERROR: Invalid output directory."
+
+    output_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+    try:
+        result = subprocess.run(
+            [
+                KAGGLE_BIN,
+                "kernels",
+                "output",
+                kernel,
+                "-p",
+                str(output_dir),
+                "-o",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return "ERROR: Kaggle output retrieval timed out after 120 seconds."
+    except OSError as exc:
+        return f"ERROR: Unable to execute Kaggle CLI: {exc}"
+
+    if result.returncode != 0:
+        error = result.stderr.strip() or result.stdout.strip()
+        return f"ERROR: {error}"
+
+    result_file = output_dir / "result.json"
+
+    if not result_file.is_file():
+        return (
+            "ERROR: Kaggle output downloaded successfully, "
+            "but result.json was not produced."
+        )
+
+    # Prevent unexpectedly large content being returned through MCP.
+    if result_file.stat().st_size > 1_000_000:
+        return "ERROR: result.json exceeds the 1 MB MCP output limit."
+
+    try:
+        return result_file.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        return f"ERROR: Unable to read result.json: {exc}"
+
+
+if __name__ == "__main__":
+    mcp.run(transport="stdio")

@@ -1,0 +1,8 @@
+{
+ "5": "reviews_written = reviews.groupby('taster_twitter_handle').size()\n\n# Check your answer\nq1.check()",
+ "8": "best_rating_per_price = reviews.groupby('price')['points'].max().sort_index()\n\n# Check your answer\nq2.check()",
+ "11": "price_extremes = reviews.groupby('variety').price.agg([min, max])\n\n# Check your answer\nq3.check()",
+ "14": "sorted_varieties = price_extremes.sort_values(by=['min', 'max'], ascending=False)\n\n# Check your answer\nq4.check()",
+ "17": "reviewer_mean_ratings = reviews.groupby('taster_name').points.mean()\n\n# Check your answer\nq5.check()",
+ "22": "country_variety_counts = reviews.groupby(['country', 'variety']).size().sort_values(ascending=False)\n\n# Check your answer\nq6.check()"
+}

@@ -1,0 +1,7 @@
+{
+ "5": "fruits = pd.DataFrame([[30, 21]], columns=['Apples', 'Bananas'])\n\n# Check your answer\nq1.check()\nfruits",
+ "8": "fruit_sales = pd.DataFrame([[35, 21], [41, 34]], columns=['Apples', 'Bananas'], index=['2017 Sales', '2018 Sales'])\n\n# Check your answer\nq2.check()\nfruit_sales",
+ "11": "ingredients = pd.Series(['4 cups', '1 cup', '2 large', '1 can'], index=['Flour', 'Milk', 'Eggs', 'Spam'], name='Dinner')\n\n# Check your answer\nq3.check()\ningredients",
+ "14": "reviews = pd.read_csv('../input/wine-reviews/winemag-data_first150k.csv', index_col=0)\n\n# Check your answer\nq4.check()\nreviews",
+ "19": "animals.to_csv('cows_and_goats.csv')\n\n# Check your answer\nq5.check()"
+}

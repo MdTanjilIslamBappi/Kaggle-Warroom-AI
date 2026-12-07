@@ -1,0 +1,3 @@
+{
+ "6": "image_condense = tf.nn.pool(\n    input=image_detect,\n    window_shape=(2, 2),\n    pooling_type='MAX',\n    strides=(2, 2),\n    padding='SAME',\n)\n\n# Check your answer\nq_1.check()"
+}
