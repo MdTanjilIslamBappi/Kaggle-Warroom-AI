@@ -5,7 +5,7 @@ Per AGENTS.md Section 8 and submission-validation, final-competition-audit skill
 import hashlib
 import json
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Any, List, Optional, Tuple
 import logging
@@ -429,7 +429,7 @@ class CompetitionValidator:
     def run_full_audit(self) -> Dict[str, Any]:
         """Run complete pre-submission audit"""
         audit = {
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "competition": self.competition_path.name,
             "checks": {},
             "overall": "PENDING",
@@ -458,7 +458,27 @@ class CompetitionValidator:
         
         # Git
         audit["checks"]["git"] = self.validate_git_clean()
-        
+
+        # Runtime secret scan (AGENTS.md Section 10 - enforced, not procedural)
+        try:
+            from .secrets_scan import scan_directory
+            scan = scan_directory(self.competition_path)
+            audit["checks"]["secrets"] = {
+                "passed": scan.clean,
+                "errors": [f"{h.kind}: {h.path}" for h in scan.hits],
+                "warnings": [],
+                "details": {"scanned_files": scan.scanned_files,
+                            "summary": scan.summary()},
+            }
+        except Exception as e:
+            # Fail closed - an unrunnable scan must not silently pass
+            audit["checks"]["secrets"] = {
+                "passed": False,
+                "errors": [f"Secret scan failed: {e}"],
+                "warnings": [],
+                "details": {},
+            }
+
         # Rule compliance
         audit["checks"]["rules"] = self.validate_rule_compliance("RULE_AUDIT.md")
         

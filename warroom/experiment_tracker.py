@@ -7,7 +7,7 @@ import json
 import uuid
 import hashlib
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional, Dict, Any, List, Tuple
 from dataclasses import dataclass, asdict
@@ -190,7 +190,7 @@ class ExperimentTracker:
             experiment_id (UUID)
         """
         experiment_id = str(uuid.uuid4())[:8]
-        timestamp = datetime.utcnow().isoformat() + "Z"
+        timestamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         
         # Auto-compute hashes if not provided
         if code_hash is None:
@@ -276,7 +276,7 @@ class ExperimentTracker:
             conn.execute("""
                 INSERT INTO best_solution (experiment_id, promoted_at, promotion_reason)
                 VALUES (?, ?, ?)
-            """, (experiment_id, datetime.utcnow().isoformat() + "Z", reason))
+            """, (experiment_id, datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"), reason))
         logger.info(f"Promoted {experiment_id} as best solution: {reason}")
     
     def get_best_solution(self) -> Optional[Experiment]:
@@ -420,7 +420,7 @@ class ExperimentTracker:
         if not experiments:
             return "No experiments found."
         
-        lines = ["# Experiment Comparison Report", "", f"Generated: {datetime.utcnow().isoformat()}Z", ""]
+        lines = ["# Experiment Comparison Report", "", f"Generated: {datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")}Z", ""]
         
         # Table
         headers = ["ID", "Model", "Metric", "Value", "Std", "Runtime (s)", "Memory (MB)", "Decision", "Hypothesis"]

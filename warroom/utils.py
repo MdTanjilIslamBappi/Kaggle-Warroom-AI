@@ -5,7 +5,7 @@ import hashlib
 import subprocess
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Any, Optional, List
 import logging
@@ -118,12 +118,12 @@ def save_json(data: Dict[str, Any], filepath: str, indent: int = 2):
 
 def timestamp() -> str:
     """ISO 8601 UTC timestamp"""
-    return datetime.utcnow().isoformat() + "Z"
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 def short_timestamp() -> str:
     """Short timestamp for IDs"""
-    return datetime.utcnow().strftime("%Y%m%d-%H%M%S")
+    return datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
 
 
 def generate_experiment_id() -> str:
@@ -190,7 +190,7 @@ class ProgressTracker:
         self.total = total
         self.current = 0
         self.description = description
-        self.start_time = datetime.utcnow()
+        self.start_time = datetime.now(timezone.utc)
     
     def update(self, n: int = 1):
         self.current += n
@@ -198,7 +198,7 @@ class ProgressTracker:
     
     def _print(self):
         pct = self.current / self.total * 100 if self.total > 0 else 0
-        elapsed = (datetime.utcnow() - self.start_time).total_seconds()
+        elapsed = (datetime.now(timezone.utc) - self.start_time).total_seconds()
         if self.current > 0:
             eta = elapsed / self.current * (self.total - self.current)
             eta_str = f" | ETA: {format_duration(eta)}"
@@ -207,7 +207,7 @@ class ProgressTracker:
         print(f"\r{self.description}: {self.current}/{self.total} ({pct:.1f}%){eta_str}", end="", flush=True)
     
     def finish(self):
-        elapsed = (datetime.utcnow() - self.start_time).total_seconds()
+        elapsed = (datetime.now(timezone.utc) - self.start_time).total_seconds()
         print(f"\r{self.description}: {self.total}/{self.total} (100%) | Completed in {format_duration(elapsed)}")
 
 

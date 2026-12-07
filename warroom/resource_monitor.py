@@ -7,7 +7,7 @@ import os
 import subprocess
 import time
 from dataclasses import dataclass, asdict
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional, Dict, Any, List
 import logging
@@ -62,10 +62,10 @@ class ResourceMonitor:
                 return ResourceUsage(**data)
             except Exception:
                 pass
-        return ResourceUsage(last_updated=datetime.utcnow().isoformat() + "Z")
+        return ResourceUsage(last_updated=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"))
     
     def _save_usage(self):
-        self.usage.last_updated = datetime.utcnow().isoformat() + "Z"
+        self.usage.last_updated = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         with open(self.usage_file, "w") as f:
             json.dump(asdict(self.usage), f, indent=2)
     
@@ -115,7 +115,7 @@ class ResourceMonitor:
         report_path = self.competition_path / "RESOURCE_REPORT.md"
         if report_path.exists():
             content = report_path.read_text()
-            exhaustion_log = f"\n## Resource Exhaustion: {resource}\n- **Date:** {datetime.utcnow().isoformat()}Z\n- **Action:** Switched to local models / Kaggle compute\n"
+            exhaustion_log = f"\n## Resource Exhaustion: {resource}\n- **Date:** {datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")}Z\n- **Action:** Switched to local models / Kaggle compute\n"
             if "## Resource Exhaustion" not in content:
                 content += "\n# Resource Exhaustion Log\n"
             content += exhaustion_log
@@ -213,7 +213,7 @@ class ResourceMonitor:
         report_path = self.competition_path / "RESOURCE_REPORT.md"
         
         entry = f"""
-### {datetime.utcnow().isoformat()}Z - {agent} - {operation}
+### {datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")}Z - {agent} - {operation}
 - **Resources:** {json.dumps(resources)}
 - **Cumulative API Tokens:** {self.usage.nvidia_api_tokens_used}
 - **Cumulative GPU Hours:** {self.usage.kaggle_gpu_hours_used:.2f}
@@ -260,7 +260,7 @@ def get_gpu_memory_usage() -> Dict[str, float]:
             for line in lines:
                 used, total = map(int, line.split(","))
                 gpus.append({"used_mb": used, "total_mb": total, "pct": used/total*100})
-            return {"gpus": gpus, "timestamp": datetime.utcnow().isoformat() + "Z"}
+            return {"gpus": gpus, "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")}
     except Exception:
         pass
     return {"gpus": [], "error": "nvidia-smi not available"}

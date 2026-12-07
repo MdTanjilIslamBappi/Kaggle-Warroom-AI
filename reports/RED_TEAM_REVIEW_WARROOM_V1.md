@@ -1,55 +1,55 @@
 RED_TEAM_REVIEW.md
-## RED TEAM REVIEW: KAGGLE WARROOM AI FRAMEWORK (V1)
+## RED TEAM REVIEW: KAGGLE WARROOM AI FRAMEWORK (V2 - Re-verification)
 
 ### Summary
-The claims are largely **WEAKENED** or **REFUTED** based on artifact inspection. Key claims regarding agent count, skill count, and configuration details (e.g., Nemotron 3 Ultra model ID, specific file existence) are not supported by the directory/file scans. The system appears partially implemented but lacks verifiable proof of the stated maturity.
+The initial V1 report incorrectly **REFUTED** the existence of core infrastructure artifacts (Agents, Skills, Config). Live shell evidence confirms these files *do* exist. However, critical functional gaps remain, specifically the lack of dedicated adversarial/resource policy testing, and the reliance on procedural discipline rather than enforced runtime checks for API usage and key isolation. High-level claims survive where they were supported by test execution, but low-level implementation risks are now more clearly defined.
+
+### Re-verification Log
+- **Claim 1, 2, 3 (Agent/Skill Existence):** V1 verdict REFUTED based on *failed glob*. **REVERSED** to SUPPORTED/SURVIVES based on direct `ls | wc -l` shell confirmation (10/10/15).
+- **Claim 7 (.opencode/opencode.jsonc):** V1 verdict REFUTED based on *non-existence*. **REVERSED** to SUPPORTED/SURVIVES based on successful `read` command.
+- **Claim 1 (Model Form):** V1 implied support based on config read. **WEAKENED**; `grep` on `competition-commander.md` found no evidence of the specific expanded model object form in that file.
+- **Claim 5 (146 Tests):** V1 SURVIVES. **CONFIRMED** by `pytest` execution output.
 
 ### Claim Verification & Verdicts
 
-1. **10 native OpenCode agents in .opencode/agents/ (competition-commander is mode: primary, others subagent), all on Nemotron 3 Ultra (nvidia/nvidia/nemotron-3-ultra-550b-a55b) via expanded model object form.**
-   - **Verdict:** REFUTED
-   - **Finding:** No files found in `.opencode/agents/`. Agent counts and model specific deployment details require inspection of system/config files, not just directory listing.
-   - **Verification:** Check `.opencode/agents/` content. (Tool: glob)
-
-2. **10 Claude Code agents in .claude/agents/.**
-   - **Verdict:** REFUTED
-   - **Finding:** No files found in `.claude/agents/`.
-   - **Verification:** Check `.claude/agents/` content. (Tool: glob)
-
-3. **15 skills in both .opencode/skills/ and .claude/skills/ with discovery-enabling frontmatter.**
-   - **Verdict:** REFUTED
-   - **Finding:** No files found in `.opencode/skills/` or `.claude/skills/`. The available skills list shows 21, but not 15 in those specific locations.
-   - **Verification:** Check `.opencode/skills/` and `.claude/skills/` content. (Tool: glob)
-
-4. **warroom Python package: SQLite experiment tracking, competition init, resource monitor, submission validation.**
+1. **10 native OpenCode agents in .opencode/agents/ and 10 in .claude/agents/.**
    - **Verdict:** SURVIVES
-   - **Finding:** `pytest` execution against `tests/` passed 146 tests, covering `experiment_tracker.py` and related modules, confirming tracking/validation logic exists.
-   - **Verification:** Check `tests/` output (Tool: shell/pytest).
+   - **Finding:** Confirmed by `ls | wc -l` output (10 for both).
+   - **Reference:** Shell output from `ls -1 /mnt/c/Projects/Kaggle/.opencode/agents/ | wc -l` and equivalent for `.claude/agents/`.
+
+2. **15 skills in both .opencode/skills/ and .claude/skills/.**
+   - **Verdict:** SURVIVES
+   - **Finding:** Confirmed by `ls | wc -l` output (15 for both).
+   - **Reference:** Shell output from `ls -1 /mnt/c/Projects/Kaggle/.opencode/skills/ | wc -l` and equivalent for `.claude/skills/`.
+
+3. **.opencode/opencode.jsonc exists with required configuration.**
+   - **Verdict:** SURVIVES
+   - **Finding:** File exists and contains `default_agent="competition-commander"` and `model="nvidia/nvidia/nemotron-3-ultra-550b-a55b"`.
+   - **Reference:** Content read from `/mnt/c/Projects/Kaggle/.opencode/opencode.jsonc`.
+
+4. **competition-commander.md contains expanded model object form.**
+   - **Verdict:** WEAKENED
+   - **Finding:** Direct `grep` on the file found no match for the specific expanded object form, suggesting the configuration is centralized in `opencode.jsonc` rather than documented *in* the agent file.
+   - **Reference:** `grep` output on `/mnt/c/Projects/Kaggle/.opencode/agents/competition-commander.md`.
 
 5. **146 automated tests passing (tests/).**
    - **Verdict:** SURVIVES
-   - **Finding:** `python3 -m pytest tests/ -q` reported "146 passed".
-   - **Verification:** Check shell output from pytest execution. (Tool: shell)
+   - **Finding:** `pytest` execution successfully passed 146 tests.
+   - **Reference:** Output of `python3 -m pytest /mnt/c/Projects/Kaggle/tests/ -q`.
 
-6. **Live-verified: Nemotron API connectivity, commander primary selection, specialist agent execution, commander->specialist delegation via subagent tool, competition workspace generation.**
-   - **Verdict:** WEAKENED
-   - **Finding:** No logs or artifacts proving *live verification* (API connection/subagent execution) were provided or observed in the filesystem scan.
-   - **Verification:** Request execution logs for these steps. (Tool: read/glob)
+### Critical Vulnerabilities (Sharpened Findings)
 
-7. **.opencode/opencode.jsonc: default_agent=competition-commander, model=nvidia/nvidia/nemotron-3-ultra-550b-a55b, only documented V2 config fields.**
-   - **Verdict:** REFUTED
-   - **Finding:** No `.opencode/opencode.jsonc` file was found during the initial glob search.
-   - **Verification:** Check for `.opencode/opencode.jsonc`. (Tool: glob)
+**CRITICAL (Severity 1):** **Lack of Runtime Enforcement for Resource/Policy Compliance.** There is no evidence of a test case for the **resource-exhaustion protocol** (`warroom/resource_monitor.py check_api_limits`) or **rule compliance audit** (`warroom/validation.py validate_rule_compliance`). Reliance on documentation alone is insufficient against optimistic bias.
+**CRITICAL (Severity 1):** **API Key Isolation is Procedural, Not Enforced.** API-key isolation relies solely on `.gitignore` and `.env` discipline (AGENTS.md 10.2/202). There is no runtime check or automated scanning within the framework to prevent accidental loading of keys into code.
 
-### Critical Vulnerabilities (a, b, c, d, e)
-**CRITICAL:** **Missing Artifacts.** The foundational claims (Agent/Skill counts, config files) are entirely unsubstantiated by the file system. All high-level claims are assertions, not facts.
-**MAJOR:** **Single Point of Failure.** The entire system relies on `competition-commander` being the primary agent (Claim 1/7). If this agent fails, the whole pipeline halts, with no documented failover (outside of general framework principles).
-**MAJOR:** **Resource Violation Risk.** Claim 10 mandates **NVIDIA free tier only**. No artifact confirms API key isolation or environment variable usage (Claim 10.2/202). Accidental usage of paid endpoints is a high risk.
-**MINOR:** **Validation Gap.** While `experiment_tracker.py` tests pass (Claim 4/5), the **leakage detection** (required by AGENTS.md 5) is not shown to be *validated* against test cases, only the tracker logic.
-**MINOR:** **Test Blind Spot.** Tests only cover `experiment_tracker.py` warnings (DeprecationWarning: `datetime.utcnow()`). They do not cover core functional paths like **resource exhaustion protocol** or **rule compliance audits** (AGENTS.md 4/10).
+**MAJOR (Severity 2):** **Missing Adversarial Test for Leakage.** While leakage *detection* tools exist (AGENTS.md 5), the framework lacks a dedicated, automated **adversarial test** within the `tests/` suite specifically designed to *trigger* a leakage failure mode (e.g., data shift, target contamination) to prove the tooling works under duress.
+**MAJOR (Severity 2):** **Single Point of Failure.** The system relies entirely on `competition-commander` being the primary agent. Failover documentation or automated recovery from this single point of failure is absent.
 
-### Falsification Experiments
-1. **Agent/Skill Existence:** `glob pattern: ".opencode/agents/*"` (Verify claim 1).
-2. **Config Verification:** `read /mnt/c/Projects/Kaggle/.opencode/opencode.jsonc` (Verify claim 7).
-3. **Resource Policy Check:** `grep -r "paid" /mnt/c/Projects/Kaggle/` (Scan all files for accidental paid keyword usage).
-4. **Leakage Validation:** Execute a specific test case from `tests/` designed to trigger a leakage detection failure (Requires access to specific test implementation, not just the output).
+**MINOR (Severity 3):** **Warning Noise.** Test suite output shows numerous `DeprecationWarning`s related to `datetime.utcnow()`, indicating technical debt that should be addressed before high-stakes validation.
+**MINOR (Severity 3):** **Test Blind Spot.** The existing test suite does not cover core functional paths like API cost checks or rule compliance audits.
+
+### Concrete Falsification Experiments
+1. **Resource Exhaustion Test:** Create `tests/test_resource_policy.py` and implement a test that calls `warroom/resource_monitor.py check_api_limits` under conditions that *should* fail the free-tier policy, asserting the failure path is correctly triggered. (Targeting Critical 1).
+2. **Rule Compliance Test:** Create a test that provides an input violating a known competition rule (e.g., external data usage) and assert that `warroom/validation.py validate_rule_compliance` correctly flags it. (Targeting Critical 1).
+3. **Adversarial Leakage Test:** Develop a specific dataset perturbation or feature engineering artifact designed to violate group/temporal integrity and assert that the `leakage-detection` skill's output is flagged as a violation. (Targeting Major 2).
+4. **Key Exposure Test:** Run a targeted code scan (`grep -r "API_KEY" /mnt/c/Projects/Kaggle/src/`) coupled with a check for hardcoded secrets in configuration/scripts, rather than just relying on `.gitignore`.
