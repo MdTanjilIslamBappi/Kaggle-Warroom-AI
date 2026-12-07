@@ -122,9 +122,17 @@ class TestSourceCredentialHygiene:
     REAL_KEY_PREFIXES = ("nvapi-", "sk-", "AIza", "ghp_", "xoxb-")
 
     def test_warroom_package_has_no_hardcoded_credentials(self):
-        """Scan warroom/ for credential-shaped strings."""
+        """Scan warroom/ for credential-shaped strings.
+
+        warroom/secrets_scan.py is exempt from this naive prefix check: it
+        legitimately contains detector regexes, and is itself verified by
+        running the real scanner over the package (see
+        tests/test_secrets_scan.py::test_scan_directory_of_real_repo_excludes_ignores).
+        """
         offenders = []
         for py in (ROOT / "warroom").rglob("*.py"):
+            if py.name == "secrets_scan.py":
+                continue
             text = py.read_text(encoding="utf-8", errors="replace")
             for line_no, line in enumerate(text.splitlines(), 1):
                 if "example" in line.lower() or "your_" in line.lower():

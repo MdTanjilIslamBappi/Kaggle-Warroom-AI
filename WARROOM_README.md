@@ -86,13 +86,15 @@ they are not part of the published schema and would silently do nothing.
 | `experiment_tracker.py` | SQLite experiment DB: hypothesis, model, params, seed, validation method, metric, score, runtime, memory, resource use, findings, decision; separate `best_solution` table; lineage, Pareto frontier, comparison reports |
 | `competition_init.py` | CLI: `python -m warroom.competition_init <name> --path <dir>` creates isolated workspaces (9 required files + src/data/experiments/tests/submissions/reports + git init + .gitignore + .env.example) |
 | `resource_monitor.py` | Free-tier budgets, pre-execution cost estimates with go/no-go, exhaustion protocol (fail-stop + report) |
-| `validation.py` | Submission format validation, prediction sanity, reproducibility, environment pinning, fail-closed git secret checks, rule-compliance audit |
+| `validation.py` | Submission format validation, prediction sanity, reproducibility, environment pinning, fail-closed git secret checks, rule-compliance audit; pre-submission audit includes a runtime secret scan |
+| `leakage.py` | Executable leakage checks with quantified statistics: single-feature AUC, target correlation screening, adversarial train/test shift, group overlap, composite audit |
+| `secrets_scan.py` | Runtime credential scanner (CLI: `python -m warroom.secrets_scan <dir>`); detects real key shapes and dangerous filenames; previews are redacted; fails toward detection |
 | `utils.py` | Git/environment/data hashing for reproducibility |
 
 Workspaces are fully isolated per competition — datasets, experiment DBs, and
 results are never shared between competitions.
 
-## Tests (146 passing)
+## Tests (182 passing, zero warnings)
 
 `python3 -m pytest tests/ -q`
 
@@ -103,6 +105,9 @@ results are never shared between competitions.
 | `test_skills.py` | Skill discovery, frontmatter validity, kebab-case IDs, cross-platform parity |
 | `test_experiment_tracker.py` | SQLite CRUD, best-solution promotion, lineage, comparison reports |
 | `test_competition_init.py` | Workspace generation, isolation, file sets |
+| `test_resource_policy.py` | Free-tier exhaustion hard-stop + report, pre-execution go/no-go estimates, commander-approval threshold, rule-compliance audit |
+| `test_leakage.py` | Adversarial: planted target leaks, distribution shift, and group overlap are all caught; clean data passes |
+| `test_secrets_scan.py` | Runtime scanner catches real key shapes, redacts previews, allows placeholders/.example files |
 | `test_submission_validation.py` | Format mismatch/NaN/Inf rejection, prediction sanity, env pinning, reproducibility |
 | `test_secret_protection.py` | .gitignore coverage, staged-secret detection (fail-closed), tracked-file scans, hardcoded-credential scans |
 
@@ -110,6 +115,11 @@ Two validator bugs were found and fixed during testing: staged
 `credentials.json`/`kaggle.json` were not flagged by filename, and YAML keys
 (`dependencies:`) were counted as unpinned packages. Git-hygiene checks now
 fail closed when git is unavailable.
+
+An independent red-team review (`reports/RED_TEAM_REVIEW_WARROOM_V1.md`)
+challenged all claims; its actionable findings were closed with
+`tests/test_resource_policy.py`, `warroom/leakage.py` + `tests/test_leakage.py`,
+and `warroom/secrets_scan.py` + `tests/test_secrets_scan.py`.
 
 ## Resource & integrity policy (enforced)
 
@@ -135,9 +145,13 @@ cp .env.example .env   # add keys locally, never commit
 
 ## Known limitations
 
-- This repo is not yet under version control at the root (git init done;
-  initial commit pending at time of writing).
+- **Commander single point of failure (red-team finding):** the pipeline
+  centres on `competition-commander` as primary. Mitigation: OpenCode's
+  built-in `build`/`plan` primary agents always remain selectable
+  (`opencode run --agent build`), and any specialist's work products live in
+  workspace files, so a failed session loses context but not results.
 - `request` per-agent overlays (temperature etc.) are parsed but not yet sent
   by the V2 session runner (documented OpenCode limitation) — unused here.
 - Concurrent sessions editing the same agent files can race; the intended
   state is: Ultra models, commander primary, documented config fields only.
+  `WARROOM_README.md` and `tests/` define that state so drift is detectable.
