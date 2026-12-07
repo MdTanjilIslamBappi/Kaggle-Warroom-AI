@@ -315,33 +315,54 @@ class CompetitionValidator:
                 cwd=self.competition_path,
                 capture_output=True, text=True, timeout=10
             )
+            if result.returncode != 0:
+                # Fail closed: inability to verify git hygiene is itself a failure
+                results["passed"] = False
+                results["errors"].append(f"git status failed: {result.stderr.strip()[:200]}")
+                return results
             if result.stdout.strip():
                 results["warnings"].append(f"Uncommitted changes: {result.stdout.strip()[:200]}")
                 results["details"]["uncommitted"] = result.stdout.strip()
-            
+
             # Check for secrets in staged files
             result = subprocess.run(
                 ["git", "diff", "--cached", "--name-only"],
                 cwd=self.competition_path,
                 capture_output=True, text=True, timeout=10
             )
+            if result.returncode != 0:
+                results["passed"] = False
+                results["errors"].append(f"git diff failed: {result.stderr.strip()[:200]}")
+                return results
             staged_files = result.stdout.strip().split("\n") if result.stdout.strip() else []
-            
-            secret_patterns = ["api_key", "secret", "password", "token", "key", ".pem", ".key"]
-            secret_filenames = [".env", "id_rsa", "id_ed25519", "credentials", "secrets"]
+
+            secret_patterns = ["api_key", "api_secret", "secret", "password", "token", "private_key"]
+            secret_extensions = (".env", ".key", ".pem", ".p12", ".pfx", ".token", ".pem")
+            secret_names = {
+                ".env", "id_rsa", "id_ed25519", "id_ecdsa",
+                "credentials.json", "kaggle.json", "token.json",
+                "service-account.json", "secrets.yaml", "secrets.yml",
+            }
             for f in staged_files:
                 f_lower = f.lower()
-                # Check for secret filenames (exact match or extension)
-                is_secret_file = any(f_lower == sf or f_lower.endswith(sf) for sf in secret_filenames)
-                # Allow .env.example
-                if is_secret_file and not f_lower.endswith(".env.example"):
+                basename = f_lower.rsplit("/", 1)[-1]
+                # Allow .env.example / *-example templates
+                if basename.endswith(".example") or ".example" in basename:
+                    continue
+                is_secret_file = (
+                    basename in secret_names
+                    or basename.endswith(secret_extensions)
+                    or basename.startswith(("id_rsa", "id_ed25519", "id_ecdsa"))
+                    or "credential" in basename
+                    or "secret" in basename.split(".")[0]
+                )
+                if is_secret_file:
                     results["passed"] = False
                     results["errors"].append(f"Potential secret file staged: {f}")
-                # Check for secret patterns in filename (but not .env.example)
-                elif any(p in f_lower for p in secret_patterns) and not f_lower.endswith(".env.example"):
+                elif any(p in f_lower for p in secret_patterns):
                     results["passed"] = False
                     results["errors"].append(f"Potential secret file staged: {f}")
-                
+
                 # Check content for secrets
                 try:
                     file_path = self.competition_path / f
@@ -352,9 +373,14 @@ class CompetitionValidator:
                                 results["warnings"].append(f"Possible secret in {f}: contains '{pattern}'")
                 except Exception:
                     pass
-            
+
+        except FileNotFoundError as e:
+            # git not available - cannot verify hygiene, fail closed
+            results["passed"] = False
+            results["errors"].append(f"git not available - git hygiene unverified: {e}")
         except Exception as e:
-            results["warnings"].append(f"Git check failed: {e}")
+            results["passed"] = False
+            results["errors"].append(f"Git check failed: {e}")
         
         return results
     

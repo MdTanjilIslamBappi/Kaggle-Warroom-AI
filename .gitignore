@@ -1,76 +1,54 @@
-# Secrets & credentials
-.kaggle/
-*.env
+# ==== Kaggle Warroom AI - root .gitignore ====
+# Secrets and credentials (NEVER COMMIT - AGENTS.md Section 10)
+.env
 .env.*
-secrets/
+.env.bak*
 *.key
 *.pem
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+id_ecdsa*
+secrets/
+credentials/
+credentials.json
+.kaggle/
+.kaggle/credentials.json
+*kaggle.json
+service-account*.json
+access_token
+refresh_token
+*.token
+
+# Competition data and artifacts (per-workspace .gitignore also applies)
+competitions/*/data/
+competitions/*/experiments/*.db
+competitions/*/experiments/*.db-journal
+competitions/*/submissions/*.csv
+competitions/*/submissions/*.zip
 
 # Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-.Python
-*.so
+*.py[cod]
+*.egg-info/
 .pytest_cache/
 .coverage
 htmlcov/
-.tox/
 .venv/
 venv/
-env/
-pip-log.txt
-pip-delete-this-directory.txt
 
-# IDE/Editor
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
+# Models and large artifacts
+*.pkl
+*.joblib
+*.h5
+*.pt
+*.pth
+*.onnx
+*.bin
 
-# OS
+# Logs and OS
+*.log
 .DS_Store
 Thumbs.db
-
-# Logs
-*.log
-logs/
-
-# Warroom experiment databases
-*.db
-*.sqlite
-
-# Kaggle credentials (stored in ~/.kaggle, not in repo)
-.kaggle/
-
-# Embedded git repositories (these are separate projects)
-kaggle/
-kaggle_*/
-# competitions/ is used for warroom workspaces - DO NOT IGNORE
-# Only ignore the original kaggle project dirs if they exist at root
-# kaggle/name-that-llm/
-# kaggle/generalist-gaming-agent/
-# kaggle/santa-2026/
-
-# Large files / outputs
-*.parquet
-*.npz
-*.pt
-*.bin
-*.onnx
-*.gguf
-*.safetensors
-data/external/
-*.csv
-!*.csv.example
-
-# Jupyter
-.ipynb_checkpoints/
-*.ipynb
-
-# Build artifacts
-dist/
-build/
-*.egg-info/
+*.swp

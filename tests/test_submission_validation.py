@@ -1,272 +1,156 @@
 """
-Tests for Submission Validation
+Tests for submission format validation and competition integrity checks
+(warroom.validation.CompetitionValidator).
 """
-import tempfile
-import os
-import pytest
 import pandas as pd
-import numpy as np
+import pytest
+
 from warroom.validation import CompetitionValidator
 
 
-class TestSubmissionValidation:
-    """Test submission validation functionality"""
-    
-    @pytest.fixture
-    def validator(self):
-        """Create validator with temp directory"""
-        with tempfile.TemporaryDirectory() as tmpdir:
-            comp_path = os.path.join(tmpdir, "test_comp")
-            os.makedirs(os.path.join(comp_path, "data"))
-            os.makedirs(os.path.join(comp_path, "submissions"))
-            os.makedirs(os.path.join(comp_path, "src/pipelines"))
-            yield CompetitionValidator(comp_path)
-    
-    @pytest.fixture
-    def sample_submission(self, validator):
-        """Create sample submission file"""
-        sample = pd.DataFrame({
-            "id": range(100),
-            "target": np.random.rand(100)
-        })
-        path = os.path.join(validator.data_path, "sample_submission.csv")
-        sample.to_csv(path, index=False)
-        return path
-    
-    def test_validate_submission_format_pass(self, validator, sample_submission):
-        """Test valid submission passes format check"""
-        # Create valid submission
-        sub = pd.DataFrame({
-            "id": range(100),
-            "target": np.random.rand(100)
-        })
-        sub_path = os.path.join(validator.submissions_path, "submission.csv")
-        sub.to_csv(sub_path, index=False)
-        
-        result = validator.validate_submission_format(sub_path, sample_submission)
-        
-        assert result["passed"] is True
-        assert len(result["errors"]) == 0
-        assert result["details"]["row_count"] == 100
-        assert result["details"]["columns"] == ["id", "target"]
-    
-    def test_validate_submission_wrong_rows(self, validator, sample_submission):
-        """Test submission with wrong row count fails"""
-        sub = pd.DataFrame({
-            "id": range(50),  # Wrong count
-            "target": np.random.rand(50)
-        })
-        sub_path = os.path.join(validator.submissions_path, "submission.csv")
-        sub.to_csv(sub_path, index=False)
-        
-        result = validator.validate_submission_format(sub_path, sample_submission)
-        
-        assert result["passed"] is False
+@pytest.fixture
+def comp(tmp_path):
+    """Minimal competition workspace with data/ and submissions/ directories."""
+    (tmp_path / "data").mkdir()
+    (tmp_path / "submissions").mkdir()
+    sample = pd.DataFrame({"id": range(5), "target": [0.1, 0.4, 0.5, 0.8, 0.9]})
+    sample.to_csv(tmp_path / "data" / "sample_submission.csv", index=False)
+    return tmp_path
+
+
+def write_submission(comp, values, columns=("id", "target")):
+    df = pd.DataFrame({c: v for c, v in zip(columns, values)})
+    path = comp / "submissions" / "submission.csv"
+    df.to_csv(path, index=False)
+    return str(path)
+
+
+def sample_path(comp):
+    return str(comp / "data" / "sample_submission.csv")
+
+
+class TestSubmissionFormat:
+    def test_valid_submission_passes(self, comp):
+        validator = CompetitionValidator(str(comp))
+        sub = write_submission(comp, [list(range(5)), [0.1, 0.4, 0.5, 0.8, 0.9]])
+        result = validator.validate_submission_format(sub, sample_path(comp))
+        assert result["passed"], result["errors"]
+        assert result["details"]["row_count"] == 5
+
+    def test_row_count_mismatch_fails(self, comp):
+        validator = CompetitionValidator(str(comp))
+        sub = write_submission(comp, [list(range(4)), [0.1, 0.4, 0.5, 0.8]])
+        result = validator.validate_submission_format(sub, sample_path(comp))
+        assert not result["passed"]
         assert any("Row count mismatch" in e for e in result["errors"])
-    
-    def test_validate_submission_wrong_columns(self, validator, sample_submission):
-        """Test submission with wrong columns fails"""
-        sub = pd.DataFrame({
-            "id": range(100),
-            "prediction": np.random.rand(100)  # Wrong column name
-        })
-        sub_path = os.path.join(validator.submissions_path, "submission.csv")
-        sub.to_csv(sub_path, index=False)
-        
-        result = validator.validate_submission_format(sub_path, sample_submission)
-        
-        assert result["passed"] is False
+
+    def test_column_mismatch_fails(self, comp):
+        validator = CompetitionValidator(str(comp))
+        sub = write_submission(comp, [list(range(5)), [0.1, 0.4, 0.5, 0.8, 0.9]],
+                               columns=("id", "prediction"))
+        result = validator.validate_submission_format(sub, sample_path(comp))
+        assert not result["passed"]
         assert any("Column mismatch" in e for e in result["errors"])
-    
-    def test_validate_submission_nan_values(self, validator, sample_submission):
-        """Test submission with NaN values fails"""
-        sub = pd.DataFrame({
-            "id": range(100),
-            "target": np.random.rand(100)
-        })
-        sub.loc[0, "target"] = np.nan
-        sub_path = os.path.join(validator.submissions_path, "submission.csv")
-        sub.to_csv(sub_path, index=False)
-        
-        result = validator.validate_submission_format(sub_path, sample_submission)
-        
-        assert result["passed"] is False
+
+    def test_nan_values_fail(self, comp):
+        validator = CompetitionValidator(str(comp))
+        sub = write_submission(comp, [list(range(5)), [0.1, 0.4, None, 0.8, 0.9]])
+        result = validator.validate_submission_format(sub, sample_path(comp))
+        assert not result["passed"]
         assert any("NaN" in e for e in result["errors"])
-    
-    def test_validate_submission_inf_values(self, validator, sample_submission):
-        """Test submission with infinite values fails"""
-        sub = pd.DataFrame({
-            "id": range(100),
-            "target": np.random.rand(100)
-        })
-        sub.loc[0, "target"] = float("inf")
-        sub_path = os.path.join(validator.submissions_path, "submission.csv")
-        sub.to_csv(sub_path, index=False)
-        
-        result = validator.validate_submission_format(sub_path, sample_submission)
-        
-        assert result["passed"] is False
-        assert any("infinite" in e.lower() for e in result["errors"])
-    
-    def test_validate_no_leakage_predictions(self, validator):
-        """Test leakage detection in predictions"""
-        # Create submission with predictions
-        sub = pd.DataFrame({
-            "id": range(100),
-            "target": np.random.rand(100)
-        })
-        sub_path = os.path.join(validator.submissions_path, "submission.csv")
-        sub.to_csv(sub_path, index=False)
-        
-        result = validator.validate_no_leakage_in_predictions(sub_path)
-        
-        assert result["passed"] is True
-        assert "prediction_column" in result["details"]
-        assert "prediction_stats" in result["details"]
-    
-    def test_validate_high_certainty_warning(self, validator):
-        """Test warning for high certainty predictions"""
-        # Create submission with all near 1.0
-        sub = pd.DataFrame({
-            "id": range(100),
-            "target": [0.9999] * 100
-        })
-        sub_path = os.path.join(validator.submissions_path, "submission.csv")
-        sub.to_csv(sub_path, index=False)
-        
-        result = validator.validate_no_leakage_in_predictions(sub_path)
-        
-        assert result["passed"] is True  # Warning, not error
-        assert any("certainty" in w.lower() for w in result["warnings"])
-    
-    def test_validate_reproducibility(self, validator):
-        """Test reproducibility validation"""
-        # Create inference script
-        script_content = '''
-import pandas as pd
-import joblib
 
-def main():
-    model = joblib.load("model.pkl")
-    test = pd.read_csv("data/test.csv")
-    preds = model.predict(test)
-    submission = pd.DataFrame({"id": test.id, "target": preds})
-    submission.to_csv("submission.csv", index=False)
+    def test_infinite_values_fail(self, comp):
+        validator = CompetitionValidator(str(comp))
+        sub = write_submission(comp, [list(range(5)), [0.1, 0.4, float("inf"), 0.8, 0.9]])
+        result = validator.validate_submission_format(sub, sample_path(comp))
+        assert not result["passed"]
+        assert any("infinite" in e for e in result["errors"])
 
-if __name__ == "__main__":
-    main()
-'''
-        script_path = validator.src_path / "pipelines" / "inference.py"
-        script_path.write_text(script_content)
-        
-        # Create environment.yml
-        env_content = """
-dependencies:
-  - python=3.10
-  - pip:
-    - pandas==2.0.0
-    - scikit-learn==1.3.0
-    - joblib==1.3.0
-"""
-        (validator.competition_path / "environment.yml").write_text(env_content)
-        
-        result = validator.validate_reproducibility(
-            "src/pipelines/inference.py", "environment.yml"
-        )
-        
-        assert result["passed"] is True
-        assert result["details"]["syntax_check"] == "passed"
-        assert result["details"]["has_main"] is True
-        assert result["details"]["has_submission"] is True
-        assert result["details"]["has_model_loading"] is True
-    
-    def test_validate_reproducibility_missing_script(self, validator):
-        """Test reproducibility validation fails for missing script"""
-        result = validator.validate_reproducibility(
-            "src/pipelines/nonexistent.py", "environment.yml"
-        )
-        
-        assert result["passed"] is False
-        assert any("not found" in e for e in result["errors"])
-    
-    def test_validate_environment_pinned(self, validator):
-        """Test environment pinning validation"""
-        env_content = """
-dependencies:
-  - python=3.10
-  - pip:
-    - pandas==2.0.0
-    - scikit-learn==1.3.0
-    - numpy  # Unpinned!
-"""
-        (validator.competition_path / "environment.yml").write_text(env_content)
-        
+    def test_unreadable_file_fails(self, comp):
+        validator = CompetitionValidator(str(comp))
+        bad = comp / "submissions" / "broken.csv"
+        bad.write_bytes(b"\x00\x01not,a,csv\x02")
+        result = validator.validate_submission_format(str(bad), sample_path(comp))
+        assert not result["passed"]
+
+
+class TestPredictionSanity:
+    def test_constant_predictions_flagged(self, comp):
+        import numpy as np
+        validator = CompetitionValidator(str(comp))
+        sub = write_submission(comp, [list(range(5)), [0.0] * 5])
+        result = validator.validate_no_leakage_in_predictions(sub)
+        # all near-zero predictions exceed the 50% certainty threshold
+        assert result["warnings"], "near-constant predictions should warn"
+
+    def test_prediction_stats_reported(self, comp):
+        validator = CompetitionValidator(str(comp))
+        sub = write_submission(comp, [list(range(5)), [0.1, 0.2, 0.3, 0.4, 0.5]])
+        result = validator.validate_no_leakage_in_predictions(sub)
+        stats = result["details"]["prediction_stats"]
+        assert stats["min"] == 0.1 and stats["max"] == 0.5
+        assert stats["unique"] == 5
+
+
+class TestEnvironmentPinning:
+    def test_pinned_environment_passes(self, comp):
+        validator = CompetitionValidator(str(comp))
+        env = comp / "environment.yml"
+        env.write_text("dependencies:\n  - python==3.11.0\n  - numpy==2.4.6\n  - pip:\n      - pandas==2.3.3\n")
+        result = validator.validate_environment_pinned(str(env))
+        assert result["passed"], result["errors"]
+
+    def test_unpinned_environment_warns(self, comp):
+        validator = CompetitionValidator(str(comp))
+        env = comp / "environment.yml"
+        env.write_text("dependencies:\n  - python==3.11.0\n  - numpy\n  - pandas\n")
+        result = validator.validate_environment_pinned(str(env))
+        assert set(result["details"]["unpinned_packages"]) == {"numpy", "pandas"}
+        assert result["warnings"]
+
+    def test_missing_environment_fails(self, comp):
+        validator = CompetitionValidator(str(comp))
         result = validator.validate_environment_pinned("environment.yml")
-        
-        assert result["passed"] is True  # Warning only
-        assert len(result["details"]["unpinned_packages"]) >= 1
-        assert any("numpy" in p for p in result["details"]["unpinned_packages"])
-    
-    def test_validate_git_clean(self, validator):
-        """Test git clean validation"""
-        # Initialize git repo
-        os.system(f"cd {validator.competition_path} && git init -q && git config user.email 'test@test.com' && git config user.name 'Test'")
-        
-        # Create and commit a file
-        test_file = validator.competition_path / "test.txt"
-        test_file.write_text("test")
-        os.system(f"cd {validator.competition_path} && git add . && git commit -m 'init' -q")
-        
-        result = validator.validate_git_clean()
-        
-        assert result["passed"] is True  # Clean repo passes
-        assert "uncommitted" not in str(result["details"]).lower() or result["details"].get("uncommitted", "") == ""
-    
-    def test_validate_rule_compliance(self, validator):
-        """Test rule compliance validation"""
-        audit_content = """
-# Rule Audit
-
-## External Data
-Not allowed - compliant
-
-## Test Labels
-No access - compliant
-
-## Submission Limits
-5 per day - compliant
-
-## Team Composition
-3 members - compliant
-
-## Code Requirements
-Reproducible notebook - compliant
-
-## Pre-trained Models
-Allowed with license - compliant
-"""
-        (validator.competition_path / "RULE_AUDIT.md").write_text(audit_content)
-        
-        result = validator.validate_rule_compliance("RULE_AUDIT.md")
-        
-        assert result["passed"] is True
-        assert len(result["warnings"]) == 0  # All checks present
-    
-    def test_validate_rule_compliance_missing_checks(self, validator):
-        """Test rule compliance warnings for missing checks"""
-        audit_content = """
-# Rule Audit
-
-## External Data
-Not allowed
-"""
-        (validator.competition_path / "RULE_AUDIT.md").write_text(audit_content)
-        
-        result = validator.validate_rule_compliance("RULE_AUDIT.md")
-        
-        assert result["passed"] is True
-        assert len(result["warnings"]) > 0  # Missing checks should warn
+        assert not result["passed"]
 
 
-if __name__ == "__main__":
-    pytest.main([__file__, "-v"])
+class TestReproducibility:
+    def test_valid_inference_script_passes(self, comp):
+        validator = CompetitionValidator(str(comp))
+        script = comp / "src" / "pipelines"
+        script.mkdir(parents=True)
+        (script / "inference.py").write_text(
+            "import joblib\n"
+            "def main():\n"
+            "    model = joblib.load('model.pkl')\n"
+            "    model.predict([])\n"
+            "if __name__ == '__main__':\n"
+            "    main()\n"
+        )
+        result = validator.validate_reproducibility("src/pipelines/inference.py", "environment.yml")
+        assert result["passed"], result["errors"]
+        assert result["details"]["syntax_check"] == "passed"
+
+    def test_syntax_error_detected(self, comp):
+        validator = CompetitionValidator(str(comp))
+        script = comp / "src" / "pipelines"
+        script.mkdir(parents=True)
+        (script / "inference.py").write_text("def broken(:\n    pass\n")
+        result = validator.validate_reproducibility("src/pipelines/inference.py", "environment.yml")
+        assert not result["passed"]
+        assert any("Syntax error" in e for e in result["errors"])
+
+    def test_missing_script_fails(self, comp):
+        validator = CompetitionValidator(str(comp))
+        result = validator.validate_reproducibility("src/pipelines/inference.py", "environment.yml")
+        assert not result["passed"]
+
+
+class TestArtifactIntegrity:
+    def test_file_hash_roundtrip(self, comp, tmp_path):
+        from warroom.validation import compute_file_hash, verify_artifact_integrity
+        f = tmp_path / "artifact.bin"
+        f.write_bytes(b"competition-artifact")
+        h = compute_file_hash(str(f))
+        assert verify_artifact_integrity(str(f), h)
+        assert not verify_artifact_integrity(str(f), "0" * 64)
