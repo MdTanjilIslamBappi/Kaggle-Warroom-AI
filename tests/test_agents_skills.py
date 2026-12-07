@@ -60,21 +60,34 @@ class TestOpenCodeAgents:
         content = commander_file.read_text()
         parts = content.split("---", 2)
         frontmatter = yaml.safe_load(parts[1])
-        
+
         assert frontmatter["mode"] == "primary"
-        assert frontmatter["model"] == "nvidia/nvidia/nemotron-3.5-bolt-e4b"
-    
+        # Nemotron 3 Ultra is the mandated default model (task requirement).
+        # OpenCode requires the expanded object form: a bare
+        # 'provider/publisher/model' string does not resolve.
+        model = frontmatter["model"]
+        assert isinstance(model, dict), "use expanded {providerID, model} form"
+        assert model["providerID"] == "nvidia"
+        assert "nemotron-3-ultra" in model["model"]
+
     def test_all_agents_use_nemotron(self):
-        """Test all agents use Nemotron (3.5 Bolt E4B for speed)"""
+        """Test all agents use Nemotron 3 Ultra (NVIDIA free API, task default)"""
         import yaml
         agent_dir = Path(".opencode/agents")
-        
+
         for agent_file in agent_dir.glob("*.md"):
             content = agent_file.read_text()
             parts = content.split("---", 2)
             frontmatter = yaml.safe_load(parts[1])
-            
-            assert frontmatter["model"] == "nvidia/nvidia/nemotron-3.5-bolt-e4b"
+
+            model = frontmatter["model"]
+            if isinstance(model, dict):
+                combined = f"{model.get('providerID', '')}/{model.get('model', '')}"
+            else:
+                combined = str(model)
+            assert "nemotron-3-ultra" in combined, (
+                f"{agent_file.name}: expected Nemotron 3 Ultra, got {combined}"
+            )
     
     def test_all_agents_have_mode(self):
         """Test all agents have mode defined (primary or subagent)"""
@@ -171,7 +184,10 @@ class TestClaudeCodeAgents:
             assert "description" in frontmatter, f"{agent_file.name}: missing description"
             assert "tools" in frontmatter, f"{agent_file.name}: missing tools"
             assert "model" in frontmatter, f"{agent_file.name}: missing model"
-            assert frontmatter["model"] == "nvidia/nemotron-3.5-bolt-e4b"
+            # Nemotron 3 Ultra is the mandated default model (task requirement)
+            assert "nemotron-3-ultra" in str(frontmatter["model"]), (
+                f"{agent_file.name}: expected Nemotron 3 Ultra, got {frontmatter['model']}"
+            )
     
     def test_commander_has_all_tools(self):
         """Test commander has all tools"""

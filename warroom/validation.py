@@ -275,12 +275,15 @@ class CompetitionValidator:
         for line in content.split("\n"):
             line = line.strip()
             if line and not line.startswith("#"):
+                # Skip YAML structural keys such as "dependencies:" or "pip:"
+                if line.endswith(":"):
+                    continue
                 # Handle conda format: "  - package==version" or "  - package"
                 # Handle pip format: "package==version" or "package"
                 pkg_line = line
                 if pkg_line.startswith("-"):
                     pkg_line = pkg_line[1:].strip()
-                
+
                 if "==" not in pkg_line and ">=" not in pkg_line and "<=" not in pkg_line and "~=" not in pkg_line:
                     # Extract package name (before any comment or space)
                     pkg_name = pkg_line.split()[0].split("#")[0].strip()

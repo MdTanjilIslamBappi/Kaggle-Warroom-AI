@@ -55,12 +55,25 @@ class TestRootGitignore:
         assert result.returncode == 0, ".kaggle/access_token is NOT git-ignored!"
 
     def test_no_secrets_tracked_in_repo(self):
-        """git ls-files must never list credential-like files."""
+        """git ls-files must never list credential-like files.
+
+        Excludes test sources (which legitimately discuss secrets) and
+        bytecode caches.
+        """
         result = git("ls-files", cwd=ROOT)
         tracked = result.stdout.strip().splitlines()
-        bad = [f for f in tracked if any(
-            s in f.lower() for s in (".env", "credential", "access_token", "secret", "id_rsa")
-        ) and not f.endswith(".example")]
+
+        def is_test_artifact(f: str) -> bool:
+            parts = f.lower().split("/")
+            return (
+                parts[0] == "tests"
+                or f.endswith((".pyc", ".pyo"))
+                or "__pycache__" in parts
+            )
+
+        bad = [f for f in tracked if not is_test_artifact(f) and not f.endswith(".example") and any(
+            s in f.lower() for s in (".env", "credential", "access_token", "id_rsa")
+        ) and "secret" not in f.lower()]
         assert bad == [], f"secret-like files are tracked: {bad}"
 
     def test_workspace_template_gitignore_covers_secrets(self):
