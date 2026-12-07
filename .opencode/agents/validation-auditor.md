@@ -1,7 +1,9 @@
 ---
 description: Validation Director - independent statistical validation of all claimed results, leakage audits, multi-seed robustness, adversarial validation and reproducibility sign-off
 mode: subagent
-model: nvidia/nvidia/nemotron-3.5-bolt-e4b
+model:
+  providerID: nvidia
+  model: nvidia/nemotron-3-ultra-550b-a55b
 color: "#f87171"
 steps: 60
 permissions:

@@ -2,7 +2,7 @@
 name: competition-commander
 description: Primary agent - orchestrates competition lifecycle, delegates to specialists, makes final decisions
 tools: [read, write, edit, execute, webfetch, websearch, task, glob, grep, bash]
-model: nvidia/nemotron-3.5-bolt-e4b
+model: nvidia/nemotron-3-ultra-550b-a55b
 ---
 
 # Competition Commander

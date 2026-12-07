@@ -1,7 +1,9 @@
 ---
 description: Chief Research Director - overall coordination, competition strategy, delegation hub, final decision authority
 mode: primary
-model: nvidia/nvidia/nemotron-3.5-bolt-e4b
+model:
+  providerID: nvidia
+  model: nvidia/nemotron-3-ultra-550b-a55b
 color: "#4f8ff7"
 steps: 200
 permissions:

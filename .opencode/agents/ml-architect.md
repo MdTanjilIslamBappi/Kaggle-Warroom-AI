@@ -1,7 +1,9 @@
 ---
 description: ML Engineering Director - designs model architectures, CV strategy, ensemble composition, calibration and training pipelines for the competition solution
 mode: subagent
-model: nvidia/nvidia/nemotron-3.5-bolt-e4b
+model:
+  providerID: nvidia
+  model: nvidia/nemotron-3-ultra-550b-a55b
 color: "#a78bfa"
 steps: 60
 permissions:

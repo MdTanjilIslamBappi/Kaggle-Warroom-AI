@@ -2,7 +2,7 @@
 name: data-engineer
 description: Specialist - data pipelines, feature engineering, preprocessing, leakage prevention
 tools: [read, write, edit, execute, glob, grep, bash]
-model: nvidia/nemotron-3.5-bolt-e4b
+model: nvidia/nemotron-3-ultra-550b-a55b
 ---
 
 # Data Engineer

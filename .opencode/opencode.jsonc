@@ -2,32 +2,21 @@
   // Kaggle Warroom AI - OpenCode project configuration (V2 schema)
   // Agents are defined natively as Markdown files in .opencode/agents/
   // Skills are auto-discovered from .opencode/skills/ and .claude/skills/
+  //
+  // Model policy (AGENTS.md Section 10):
+  //   - Default: Nemotron 3 Ultra via NVIDIA's free API (task requirement).
+  //   - If Ultra hits free-tier rate limits, per-session fallback:
+  //       opencode run -m nvidia/nvidia/nemotron-3.5-bolt-e4b ...
+  //     (a smaller Nemotron family model on the same free provider).
+  //   - NEVER switch to a paid endpoint. If free access is exhausted,
+  //     stop API-dependent execution and report (see resource-optimisation skill).
+  //
+  // Note: undocumented fields (model_options, max_parallel_agents) were
+  // removed - they are not part of the published V2 config schema.
   "$schema": "https://opencode.ai/config.json",
-  // Default to Nemotron 3.5 Bolt E4B (faster, free tier) with Ultra as fallback
-  "model": "nvidia/nvidia/nemotron-3.5-bolt-e4b",
-  // Model-specific settings with aggressive rate limit handling
-  "model_options": {
-    "nvidia/nvidia/nemotron-3.5-bolt-e4b": {
-      "timeout": 180000,
-      "max_retries": 5,
-      "retry_delay": 5000,
-      "retry_backoff": 2.0,
-      "retry_max_delay": 60000
-    },
-    "nvidia/nvidia/nemotron-3-ultra-550b-a55b": {
-      "timeout": 300000,
-      "max_retries": 3,
-      "retry_delay": 10000,
-      "retry_backoff": 2.0,
-      "retry_max_delay": 120000
-    }
-  },
-  // Commander is the default primary agent
+  "model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
   "default_agent": "competition-commander",
-  // Load skills without approval prompts
   "permissions": [
     { "action": "skill", "resource": "*", "effect": "allow" }
-  ],
-  // Limit concurrent agent executions to reduce API pressure
-  "max_parallel_agents": 2
+  ]
 }

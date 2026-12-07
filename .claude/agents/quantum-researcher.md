@@ -2,7 +2,7 @@
 name: quantum-researcher
 description: Specialist - quantum computing research, QAOA, VQE, quantum ML, hybrid algorithms
 tools: [read, write, edit, execute, webfetch, websearch, glob, grep]
-model: nvidia/nemotron-3.5-bolt-e4b
+model: nvidia/nemotron-3-ultra-550b-a55b
 ---
 
 # Quantum Researcher

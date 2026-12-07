@@ -2,7 +2,7 @@
 name: algorithm-engineer
 description: Specialist - custom algorithms, optimisation routines, C++/CUDA performance engineering
 tools: [read, write, edit, execute, glob, grep, bash]
-model: nvidia/nemotron-3.5-bolt-e4b
+model: nvidia/nemotron-3-ultra-550b-a55b
 ---
 
 # Algorithm Engineer

@@ -1,7 +1,9 @@
 ---
 description: Systems Engineering Director - builds robust, leakage-safe data pipelines, feature stores and preprocessing at scale with reproducibility, memory efficiency and pipeline tests
 mode: subagent
-model: nvidia/nvidia/nemotron-3.5-bolt-e4b
+model:
+  providerID: nvidia
+  model: nvidia/nemotron-3-ultra-550b-a55b
 color: "#22d3ee"
 steps: 60
 permissions:

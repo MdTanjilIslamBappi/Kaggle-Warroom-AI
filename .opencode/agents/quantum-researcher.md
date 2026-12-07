@@ -1,7 +1,9 @@
 ---
 description: Quantum Assessment Specialist - rigorously assesses quantum advantage for competition problems; produces go/no-go recommendation with evidence; implementation owned by Algorithm Director
 mode: subagent
-model: nvidia/nvidia/nemotron-3.5-bolt-e4b
+model:
+  providerID: nvidia
+  model: nvidia/nemotron-3-ultra-550b-a55b
 color: "#fbbf24"
 steps: 60
 permissions:

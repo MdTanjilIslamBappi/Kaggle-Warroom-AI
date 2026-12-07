@@ -1,7 +1,9 @@
 ---
 description: Adversarial Review Director - adversarially challenges important findings, stress-tests assumptions, hunts overfitting, leakage and optimistic bias; read-only guardrails, reports only
 mode: subagent
-model: nvidia/nvidia/nemotron-3.5-bolt-e4b
+model:
+  providerID: nvidia
+  model: nvidia/nemotron-3-ultra-550b-a55b
 color: "#fb923c"
 steps: 60
 permissions:

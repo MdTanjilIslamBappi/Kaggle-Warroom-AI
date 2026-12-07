@@ -1,7 +1,9 @@
 ---
 description: Research Director - conducts original literature surveys, competitive intelligence, identifies novel approaches with theoretical justification, validates scientific soundness
 mode: subagent
-model: nvidia/nvidia/nemotron-3.5-bolt-e4b
+model:
+  providerID: nvidia
+  model: nvidia/nemotron-3-ultra-550b-a55b
 color: "#38bdf8"
 steps: 60
 permissions:

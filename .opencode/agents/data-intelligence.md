@@ -1,7 +1,9 @@
 ---
 description: Data Science Director - deep dataset forensics, schema and anomaly analysis, temporal/group integrity checks, leakage detection, and feature hypothesis generation
 mode: subagent
-model: nvidia/nvidia/nemotron-3.5-bolt-e4b
+model:
+  providerID: nvidia
+  model: nvidia/nemotron-3-ultra-550b-a55b
 color: "#34d399"
 steps: 60
 permissions:

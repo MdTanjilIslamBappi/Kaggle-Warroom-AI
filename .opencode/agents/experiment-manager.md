@@ -1,7 +1,9 @@
 ---
 description: Performance Director - operates the SQLite experiment tracker, enforces pre-execution resource estimates, maintains best-solution lineage and comparison reports
 mode: subagent
-model: nvidia/nvidia/nemotron-3.5-bolt-e4b
+model:
+  providerID: nvidia
+  model: nvidia/nemotron-3-ultra-550b-a55b
 color: "#818cf8"
 steps: 60
 permissions:

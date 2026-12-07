@@ -2,7 +2,7 @@
 name: research-scientist
 description: Specialist - original literature review, novel approach identification, scientific validation
 tools: [read, write, edit, execute, webfetch, websearch, glob, grep]
-model: nvidia/nemotron-3.5-bolt-e4b
+model: nvidia/nemotron-3-ultra-550b-a55b
 ---
 
 # Research Scientist

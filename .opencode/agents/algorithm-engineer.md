@@ -1,7 +1,9 @@
 ---
 description: Algorithm Director - implements ALL custom algorithms, optimisation routines and performance-critical code (Python, C++, CUDA); owns quantum implementation when approved
 mode: subagent
-model: nvidia/nvidia/nemotron-3.5-bolt-e4b
+model:
+  providerID: nvidia
+  model: nvidia/nemotron-3-ultra-550b-a55b
 color: "#f472b6"
 steps: 60
 permissions:

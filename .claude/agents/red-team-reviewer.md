@@ -2,7 +2,7 @@
 name: red-team-reviewer
 description: Specialist - adversarial challenge, stress-testing, assumption validation, vulnerability assessment
 tools: [read, execute, glob, grep]
-model: nvidia/nemotron-3.5-bolt-e4b
+model: nvidia/nemotron-3-ultra-550b-a55b
 ---
 
 # Red Team Reviewer
