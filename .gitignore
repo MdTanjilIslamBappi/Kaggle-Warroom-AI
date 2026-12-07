@@ -1,0 +1,76 @@
+# Secrets & credentials
+.kaggle/
+*.env
+.env.*
+secrets/
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.venv/
+venv/
+env/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# IDE/Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Warroom experiment databases
+*.db
+*.sqlite
+
+# Kaggle credentials (stored in ~/.kaggle, not in repo)
+.kaggle/
+
+# Embedded git repositories (these are separate projects)
+kaggle/
+kaggle_*/
+# competitions/ is used for warroom workspaces - DO NOT IGNORE
+# Only ignore the original kaggle project dirs if they exist at root
+# kaggle/name-that-llm/
+# kaggle/generalist-gaming-agent/
+# kaggle/santa-2026/
+
+# Large files / outputs
+*.parquet
+*.npz
+*.pt
+*.bin
+*.onnx
+*.gguf
+*.safetensors
+data/external/
+*.csv
+!*.csv.example
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
