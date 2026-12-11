@@ -68,7 +68,7 @@ If `verify` fails on tool calling, **do not use GLM for agent work**. Fall back 
 4. The lane workspace: `TASK_LEDGER.json`, `DECISION_LOG.md`, latest `EXPERIMENT_LOG.md` entries
 5. Only the source files the task touches, by explicit path
 
-Do **not** load the `chatgpt_*`, `glm53_plan.md`, `nemotron_*` or `*_MASTER_PLAN.md` documents unless the task asks for them. They are superseded and contradict each other.
+Do **not** load anything under `archive/` or the `*_MASTER_PLAN.md` documents unless the task asks for them. They are superseded and contradict each other.
 
 ### 3.2 The climbing loop
 

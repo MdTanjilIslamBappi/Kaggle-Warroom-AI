@@ -1,9 +1,9 @@
 # Warroom Agentic Action Plan — 2026-12-11
 
 **Author:** Claude Code (commander-level review)
-**Supersedes for planning purposes:** `WARROOM_FOCUS_PLAN.md` (2026-12-08). Status facts remain in `MASTER_STATUS_2026-12-07.md` until the next status refresh.
+**Supersedes for planning purposes:** `archive/plans-and-reviews/WARROOM_FOCUS_PLAN.md` (2026-12-08). Status facts remain in `MASTER_STATUS_2026-12-07.md` until the next status refresh.
 **Scope:** Every live competition: Name That LLM (NTL), Generalist Gaming Agent (GGA), Google VQCC (Quantum), Santa 2026.
-**Evidence base:** The documents in this repo only. The competition code lives in the `kaggle/`, `kaggle_google/`, `kaggle_oct*` submodules, which are **not checked out in this cloud session**, and kaggle.com is not on this session's network allowlist. Every live number below is therefore as of the last recorded status (2026-12-07/08) and **must be refreshed** (step D0-1) before anyone acts on it.
+**Evidence base:** The documents in this repo only. The competition code lives in the `kaggle/` and `kaggle_google/` submodules, which are **not checked out in this cloud session**, and kaggle.com is not on this session's network allowlist. Every live number below is therefore as of the last recorded status (2026-12-07/08) and **must be refreshed** (step D0-1) before anyone acts on it.
 
 ---
 
@@ -171,7 +171,7 @@ The no-paid-API rule (AGENTS.md §10) stands. Local GPU goes to the G3 proxy sui
 | I2 | GitHub Actions workflow running `pytest` + the secret scanner on every push, so R2 cannot recur | To do |
 | I3 | Move kernel sources from `/tmp/opencode/` into the versioned `kaggle/` submodule (R8) | To do, on the workstation |
 | I4 | Daily status scraper (Kaggle API → `MASTER_STATUS_<date>.md`) | To do, on the workstation |
-| I5 | Root-level cleanup: archive superseded plans (`chatgpt_*`, `glm53_plan.md`, older `MASTER_STATUS`) into `archive/` so agents load one current plan | To do; low risk |
+| I5 | Root-level cleanup: superseded plans and inactive projects moved to `archive/` (see `archive/README.md`) | **Done** 2026-12-11 |
 
 ---
 
